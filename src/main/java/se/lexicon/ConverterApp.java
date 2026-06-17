@@ -8,9 +8,29 @@ public class ConverterApp {
     private final double TEMP_C_TO_F_OFFSET = 32;
     private final double TEMP_C_TO_F_FACTOR = 9.0 / 5.0;
 
+    private final String[][] menuOptions = {
+            {"Temperature", "C", "F", "F", "C", "temperature"},
+            {"Currency", "SEK", "USD", "SEK", "EUR", "amount"},
+            {"Speed", "km/h", "m/s", "m/s", "km/h", "speed"}
+    };
+    private String errorMessageRange = "Enter a number in the range.";
     /*========================================================
     |                    CONVERSION METHODS                  |
     ========================================================*/
+
+    public double convert(int category, int choice, double value){
+        int id = (category - 1) * 2 + choice;
+        double result = 0;
+        switch (id) {
+            case 1 -> result = temperatureCtoF(value);
+            case 2 -> result = temperatureFtoC(value);
+            case 3 -> result = currencySEKtoUSD(value);
+            case 4 -> result = currencySEKtoEUR(value);
+            case 5 -> result = speedKMHtoMPS(value);
+            case 6 -> result = speedMPStoKMH(value);
+        }
+        return result;
+    }
 
     public double currencySEKtoUSD(double sek){
         return sek / CURRENCY_SEK_TO_USD_FACTOR;
@@ -41,114 +61,76 @@ public class ConverterApp {
     ========================================================*/
 
     public boolean mainMenu(){
-        IO.println("""
+        IO.println(String.format("""
                 ==================================
                       LEXICON CONVERTER APP
                 ==================================
-                1. Temperature Converter
-                2. Currency Converter
-                3. Speed Converter
+                1. %s Converter
+                2. %s Converter
+                3. %s Converter
                 4. Exit
                 ==================================
-                """);
-        int choice = userMenuSelection();
-        switch(choice){
-            case 1:
-                temperatureMenu();
-                break;
-            case 2:
-                currencyMenu();
-                break;
-            case 3:
-                speedMenu();
-                break;
-            case 4:
-                return false;
-        }
-        IO.print("Continue? (yes/no): ");
-        String cont = IO.readln();
-        if (cont.equals("no")){
+                """,
+                menuOptions[0][0],
+                menuOptions[1][0],
+                menuOptions[2][0]));
+        int choice = userMenuSelection(4);
+        if (choice == 4){
             return false;
         }
-        return true;
+        conversionMenu(choice);
+        errorMessageRange = "Enter a number in the range.";
+        return InputUtils.goAgain();
+    }
+    public void conversionMenu(int category){
+        IO.println(String.format("""
+                   ---- %s Converter ----
+                Convert:
+                  1. %s to %s
+                  2. %s to %s
+                """,
+                menuOptions[category - 1][0],
+                menuOptions[category - 1][1],
+                menuOptions[category - 1][2],
+                menuOptions[category - 1][3],
+                menuOptions[category - 1][4]));
+        int choice = userMenuSelection(2);
+        String prompt = (String.format("Enter %s in %s: ",
+                menuOptions[category - 1][5],
+                menuOptions[category - 1][(choice - 1) * 2 + 1]));
+        double min = setMin(category, choice);
+        double value = InputUtils.readValidatedDouble(prompt,
+                "Enter a valid number.",
+                errorMessageRange,
+                min,
+                Double.MAX_VALUE);
+        double result = convert(category, choice, value);
+        IO.println(String.format("Result: %.2f %s = %.2f %s",
+                value,
+                menuOptions[category - 1][(choice - 1) * 2 + 1],
+                result,
+                menuOptions[category - 1][(choice - 1) * 2 + 2]));
     }
 
-    public void currencyMenu(){
-        IO.println("""
-                   ---- Currency Converter ----
-                Convert:
-                  1. SEK to USD
-                  2. SEK to EUR
-                """);
-        int choice = userMenuSelection();
-        IO.print("Enter amount in SEK: ");
-        double amount = Double.parseDouble(IO.readln());
+    public int userMenuSelection(int max){
+        return InputUtils.readValidatedInt("Your choice: ",
+                "Enter a valid number.",
+                errorMessageRange,
+                1,
+                max);
+    }
+
+    public double setMin(int category, int choice){
+        int id = (category - 1) * 2 + choice;
         double result;
-        switch(choice){
-            case 1:
-                result = currencySEKtoUSD(amount);
-                IO.println(String.format("Result: %.2f SEK = %.2f USD", amount, result));
-                break;
-            case 2:
-                result = currencySEKtoEUR(amount);
-                IO.println(String.format("Result: %.2f SEK = %.2f EUR", amount, result));
-                break;
+        switch (id){
+            case 1 -> result = -273.15;
+            case 2 -> result = -459.67;
+            default -> result = 0;
         }
-
-    }
-
-    public void speedMenu(){
-        IO.println("""
-                   ---- Speed Converter ----
-                Convert:
-                  1. km/h to m/s
-                  2. m/s to km/h
-                """);
-        int choice = userMenuSelection();
-        double amount, result;
-        switch(choice){
-            case 1:
-                IO.print("Enter speed in km/h: ");
-                amount = Double.parseDouble(IO.readln());
-                result = speedKMHtoMPS(amount);
-                IO.println(String.format("Result: %.2f km/h = %.2f m/s", amount, result));
-                break;
-            case 2:
-                IO.print("Enter speed in m/s: ");
-                amount = Double.parseDouble(IO.readln());
-                result = speedMPStoKMH(amount);
-                IO.println(String.format("Result: %.2f m/s = %.2f km/h", amount, result));
-                break;
-        }
-    }
-
-    public void temperatureMenu(){
-        IO.println("""
-                   ---- Temperature Converter ----
-                Convert:
-                  1. C to F
-                  2. F to C
-                """);
-        int choice = userMenuSelection();
-        double amount, result;
-        switch(choice){
-            case 1:
-                IO.print("Enter temperature in C: ");
-                amount = Double.parseDouble(IO.readln());
-                result = temperatureCtoF(amount);
-                IO.println(String.format("Result: %.2f°C = %.2f°F", amount, result));
-                break;
-            case 2:
-                IO.print("Enter temperature in F: ");
-                amount = Double.parseDouble(IO.readln());
-                result = temperatureFtoC(amount);
-                IO.println(String.format("Result: %.2f°F = %.2f°C", amount, result));
-                break;
-        }
-    }
-
-    public int userMenuSelection(){
-        IO.print("Your choice: ");
-        return Integer.parseInt(IO.readln());
+        errorMessageRange = String.format("Invalid value. Temperature cannot be below absolute zero (%.2f °%s)",
+                                    result,
+                                    menuOptions[category - 1][(choice - 1) * 2 + 1]);
+        return result;
     }
 }
