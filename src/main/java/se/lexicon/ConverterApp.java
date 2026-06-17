@@ -1,5 +1,7 @@
 package se.lexicon;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 
 public class ConverterApp {
@@ -116,9 +118,12 @@ public class ConverterApp {
 
         int choice = userMenuSelection(2);
 
+        String[] units = {  menuOptions[category - 1][(choice - 1) * 2 + 1],
+                            menuOptions[category - 1][(choice - 1) * 2 + 2]};
+
         String prompt = (String.format("Enter %s in %s: ",
                 menuOptions[category - 1][5],
-                menuOptions[category - 1][(choice - 1) * 2 + 1]));
+                units[0]));
         double min = setMin(category, choice);
         double value = InputUtils.readValidatedDouble(prompt,
                 "Enter a valid number.",
@@ -127,14 +132,17 @@ public class ConverterApp {
                 Double.MAX_VALUE);
         double result = convert(category, choice, value);
 
-        String[] units = {  menuOptions[category - 1][(choice - 1) * 2 + 1],
-                            menuOptions[category - 1][(choice - 1) * 2 + 2]};
-
         IO.println(String.format("Result: %.2f %s = %.2f %s",
                 value,
                 units[0],
                 result,
                 units[1]));
+
+        LocalDateTime now = LocalDateTime.now();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+
+        IO.println(String.format("Converted at: %s", now.format(formatter)));
+
         String history = String.format("%d.  %-15s= %-15s",
                                 ++numberOfConversions,
                                 String.format("%.2f %s", value, units[0]),
