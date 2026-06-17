@@ -5,6 +5,6 @@ public class Main {
         ConverterApp app = new ConverterApp();
         while(app.mainMenu()) {
         }
-        IO.println("Goodbye!");
+        app.printSessionHistory();
     }
 }

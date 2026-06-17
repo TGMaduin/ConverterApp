@@ -1,5 +1,7 @@
 package se.lexicon;
 
+import java.util.ArrayList;
+
 public class ConverterApp {
 
     private final double CURRENCY_SEK_TO_USD_FACTOR = 10.87;
@@ -7,6 +9,9 @@ public class ConverterApp {
     private final double SPEED_KMH_TO_MPS_FACTOR = 3.6;
     private final double TEMP_C_TO_F_OFFSET = 32;
     private final double TEMP_C_TO_F_FACTOR = 9.0 / 5.0;
+
+    private int numberOfConversions = 0;
+    private ArrayList<String> sessionHistory = new ArrayList<>();
 
     /*  Values used to dynamically populate the text in
         menus and output depending on your choices           */
@@ -122,11 +127,32 @@ public class ConverterApp {
                 Double.MAX_VALUE);
         double result = convert(category, choice, value);
 
+        String[] units = {  menuOptions[category - 1][(choice - 1) * 2 + 1],
+                            menuOptions[category - 1][(choice - 1) * 2 + 2]};
+
         IO.println(String.format("Result: %.2f %s = %.2f %s",
                 value,
-                menuOptions[category - 1][(choice - 1) * 2 + 1],
+                units[0],
                 result,
-                menuOptions[category - 1][(choice - 1) * 2 + 2]));
+                units[1]));
+        String history = String.format("%d.  %-15s= %-15s",
+                                ++numberOfConversions,
+                                String.format("%.2f %s", value, units[0]),
+                                String.format("%.2f %s", result, units[1]));
+        sessionHistory.add(history);
+    }
+
+    public void printSessionHistory(){
+        IO.println("\n=== Conversion History ===");
+        for (String s : sessionHistory){
+            IO.println(s);
+        }
+        IO.println(String.format("""
+                ==========================
+                Total conversions: %d
+                Goodbye!""",
+                numberOfConversions));
+
     }
 
     public int userMenuSelection(int max){
