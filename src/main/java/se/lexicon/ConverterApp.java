@@ -8,19 +8,25 @@ public class ConverterApp {
     private final double TEMP_C_TO_F_OFFSET = 32;
     private final double TEMP_C_TO_F_FACTOR = 9.0 / 5.0;
 
+    /*  Values used to dynamically populate the text in
+        menus and output depending on your choices           */
     private final String[][] menuOptions = {
             {"Temperature", "C", "F", "F", "C", "temperature"},
             {"Currency", "SEK", "USD", "SEK", "EUR", "amount"},
             {"Speed", "km/h", "m/s", "m/s", "km/h", "speed"}
     };
     private String errorMessageRange = "Enter a number in the range.";
+
+
     /*========================================================
     |                    CONVERSION METHODS                  |
     ========================================================*/
 
     public double convert(int category, int choice, double value){
+
         int id = (category - 1) * 2 + choice;
         double result = 0;
+
         switch (id) {
             case 1 -> result = temperatureCtoF(value);
             case 2 -> result = temperatureFtoC(value);
@@ -29,6 +35,7 @@ public class ConverterApp {
             case 5 -> result = speedKMHtoMPS(value);
             case 6 -> result = speedMPStoKMH(value);
         }
+
         return result;
     }
 
@@ -56,11 +63,13 @@ public class ConverterApp {
         return (c * TEMP_C_TO_F_FACTOR) + TEMP_C_TO_F_OFFSET;
     }
 
+
     /*========================================================
     |                      MENU METHODS                      |
     ========================================================*/
 
     public boolean mainMenu(){
+
         IO.println(String.format("""
                 ==================================
                       LEXICON CONVERTER APP
@@ -74,15 +83,20 @@ public class ConverterApp {
                 menuOptions[0][0],
                 menuOptions[1][0],
                 menuOptions[2][0]));
+
         int choice = userMenuSelection(4);
         if (choice == 4){
             return false;
         }
+
         conversionMenu(choice);
         errorMessageRange = "Enter a number in the range.";
+
         return InputUtils.goAgain();
     }
+
     public void conversionMenu(int category){
+
         IO.println(String.format("""
                    ---- %s Converter ----
                 Convert:
@@ -94,7 +108,9 @@ public class ConverterApp {
                 menuOptions[category - 1][2],
                 menuOptions[category - 1][3],
                 menuOptions[category - 1][4]));
+
         int choice = userMenuSelection(2);
+
         String prompt = (String.format("Enter %s in %s: ",
                 menuOptions[category - 1][5],
                 menuOptions[category - 1][(choice - 1) * 2 + 1]));
@@ -105,6 +121,7 @@ public class ConverterApp {
                 min,
                 Double.MAX_VALUE);
         double result = convert(category, choice, value);
+
         IO.println(String.format("Result: %.2f %s = %.2f %s",
                 value,
                 menuOptions[category - 1][(choice - 1) * 2 + 1],
@@ -113,6 +130,7 @@ public class ConverterApp {
     }
 
     public int userMenuSelection(int max){
+
         return InputUtils.readValidatedInt("Your choice: ",
                 "Enter a valid number.",
                 errorMessageRange,
@@ -121,16 +139,20 @@ public class ConverterApp {
     }
 
     public double setMin(int category, int choice){
+
         int id = (category - 1) * 2 + choice;
         double result;
+
         switch (id){
             case 1 -> result = -273.15;
             case 2 -> result = -459.67;
             default -> result = 0;
         }
+
         errorMessageRange = String.format("Invalid value. Temperature cannot be below absolute zero (%.2f °%s)",
                                     result,
                                     menuOptions[category - 1][(choice - 1) * 2 + 1]);
+
         return result;
     }
 }
